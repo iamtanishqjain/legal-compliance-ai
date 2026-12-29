@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordRequestForm
 import shutil
 import os
+import tempfile
 from preprocessing.pdf_to_text import extract_text_from_pdf
 from evaluation.run_on_text import run_on_text
 from evaluation.metrics import summarize_results, compliance_score
@@ -20,12 +21,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-UPLOAD_FOLDER = "temp_uploads"
-
-if not os.path.exists(UPLOAD_FOLDER):
-    os.makedirs(UPLOAD_FOLDER)
-
 
 @app.get("/")
 def health_check():
@@ -50,12 +45,13 @@ async def analyze_contract(
     file: UploadFile = File(...),
     user: dict = Depends(verify_token)
 ):
-    file_path = os.path.join(UPLOAD_FOLDER, file.filename)
-
-    with open(file_path, "wb") as buffer:
+    with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as buffer:
         shutil.copyfileobj(file.file, buffer)
 
-    raw_text = extract_text_from_pdf(file_path)
+    try:
+        raw_text = extract_text_from_pdf(buffer.name)
+    finally:
+        os.remove(buffer.name)
     results, final_risk = run_on_text(raw_text)
 
     summary = summarize_results(results)
