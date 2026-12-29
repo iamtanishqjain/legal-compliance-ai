@@ -76,6 +76,8 @@ for r in results:
     print(f"Explanation: {explanation}")
     print("-" * 60)
 
+    r["risk"] = risk
+    r["manual_review"] = review_flag
     obligation_risks.append(risk)
 
 
