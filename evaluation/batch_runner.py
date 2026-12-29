@@ -1,4 +1,5 @@
 import os
+from preprocessing.pdf_to_text import extract_text_from_pdf
 from evaluation.run_on_text import run_on_text
 from evaluation.metrics import summarize_results, compliance_score
 
@@ -13,7 +14,7 @@ def run_batch():
 
             file_path = os.path.join(CONTRACT_FOLDER, file)
 
-            results, final_risk = run_on_text(file_path)
+            results, final_risk = run_on_text(extract_text_from_pdf(file_path))
 
             summary = summarize_results(results)
             score = compliance_score(summary)
