@@ -1,4 +1,4 @@
-from fastapi import FastAPI, UploadFile, File, Depends
+from fastapi import FastAPI, UploadFile, File, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordRequestForm
 import shutil
@@ -50,6 +50,8 @@ async def analyze_contract(
 
     try:
         raw_text = extract_text_from_pdf(buffer.name)
+    except Exception:
+        raise HTTPException(status_code=400, detail="Could not read the file as a PDF")
     finally:
         os.remove(buffer.name)
     results, final_risk = run_on_text(raw_text)
