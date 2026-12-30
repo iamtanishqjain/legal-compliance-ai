@@ -8,7 +8,7 @@ import SummaryStats from "./components/SummaryStats";
 import ObligationCard from "./components/ObligationCard";
 
 function Dashboard() {
-  const { token } = useAuth();
+  const { token, logout } = useAuth();
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -21,6 +21,7 @@ function Dashboard() {
       const data = await analyzeContract(file, token);
       setResult(data);
     } catch (err) {
+      if (err.status === 403) logout();
       setError(err.message || "Something went wrong");
     } finally {
       setLoading(false);

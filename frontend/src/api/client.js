@@ -38,7 +38,7 @@ async function analyzeContract(file, token) {
   });
 
   if (res.status === 403) {
-    throw new Error("Session expired. Please sign in again.");
+    throw Object.assign(new Error("Session expired. Please sign in again."), { status: 403 });
   }
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
