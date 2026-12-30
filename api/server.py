@@ -54,6 +54,10 @@ async def analyze_contract(
         raise HTTPException(status_code=400, detail="Could not read the file as a PDF")
     finally:
         os.remove(buffer.name)
+
+    if not raw_text.strip():
+        raise HTTPException(status_code=422, detail="No text found in the PDF. Scanned pages are not supported.")
+
     results, final_risk = run_on_text(raw_text)
 
     summary = summarize_results(results)
